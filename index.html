@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Taxímetro</title>
+
+    <style>
+        body{
+            font-family: Arial;
+            background:#f2f2f2;
+            text-align:center;
+            margin-top:50px;
+        }
+
+        .caja{
+            background:white;
+            width:400px;
+            margin:auto;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 0 10px gray;
+        }
+
+        #contador{
+            font-size:40px;
+            margin:20px;
+        }
+
+        button{
+            padding:10px 20px;
+            margin:5px;
+            cursor:pointer;
+            border:none;
+            border-radius:5px;
+        }
+
+        .iniciar{
+            background:green;
+            color:white;
+        }
+
+        .parar{
+            background:red;
+            color:white;
+        }
+
+        .continuar{
+            background:blue;
+            color:white;
+        }
+
+        .terminar{
+            background:black;
+            color:white;
+        }
+
+        .estado{
+            font-size:20px;
+            margin:15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="caja">
+
+    <h1>🚕 Taxímetro</h1>
+
+    <div id="contador">0 s</div>
+
+    <div class="estado">
+        Estado:
+        <span id="estado">Detenido</span>
+    </div>
+
+    <button class="iniciar" onclick="iniciar()">
+        Iniciar
+    </button>
+
+    <button class="parar" onclick="parar()">
+        Parar
+    </button>
+
+    <button class="continuar" onclick="continuar()">
+        Continuar
+    </button>
+
+    <button class="terminar" onclick="terminar()">
+        TERMINAR
+    </button>
+
+    <div id="resultado"></div>
+
+</div>
+
+<script>
+
+let intervalo;
+
+let tiempoTotal = 0;
+let tiempoMovimiento = 0;
+let tiempoDetenido = 0;
+
+let estado = "detenido";
+
+let iniciado = false;
+
+const tarifaMovimiento = 0.25;
+const tarifaDetenido = 0.15;
+
+// Actualizar pantalla
+function actualizarPantalla(){
+
+    document.getElementById("contador").innerText =
+        tiempoTotal + " s";
+
+    document.getElementById("estado").innerText =
+        estado;
+}
+
+// INICIAR
+function iniciar(){
+
+    if(iniciado){
+        return;
+    }
+
+    iniciado = true;
+
+    estado = "movimiento";
+
+    actualizarPantalla();
+
+    intervalo = setInterval(() => {
+
+        tiempoTotal++;
+
+        if(estado === "movimiento"){
+            tiempoMovimiento++;
+        }
+
+        if(estado === "detenido"){
+            tiempoDetenido++;
+        }
+
+        actualizarPantalla();
+
+    },1000);
+}
+
+// PARAR
+function parar(){
+
+    if(!iniciado){
+        return;
+    }
+
+    estado = "detenido";
+
+    actualizarPantalla();
+}
+
+// CONTINUAR
+function continuar(){
+
+    if(!iniciado){
+        return;
+    }
+
+    estado = "movimiento";
+
+    actualizarPantalla();
+}
+
+// TERMINAR
+function terminar(){
+
+    clearInterval(intervalo);
+
+    let costoMovimiento =
+        tiempoMovimiento * tarifaMovimiento;
+
+    let costoDetenido =
+        tiempoDetenido * tarifaDetenido;
+
+    let total =
+        costoMovimiento + costoDetenido;
+
+    document.getElementById("resultado").innerHTML =
+    `
+        <hr>
+
+        <p>
+        Tiempo movimiento:
+        ${tiempoMovimiento} s
+        </p>
+
+        <p>
+        Tiempo detenido:
+        ${tiempoDetenido} s
+        </p>
+
+        <h2>
+        TOTAL: S/ ${total.toFixed(2)}
+        </h2>
+    `;
+}
+
+</script>
+
+</body>
+</html>
